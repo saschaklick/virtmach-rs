@@ -58,16 +58,16 @@ fn main() -> Result<(), String> {
                     let mut buf = [0u8;1024];
 
                     let (mut proc, mut math, mut string_int) = (Proc {}, Math {}, StringInt {});
-                    // for the interrupts this runtime does not have: time, periph, surface without -s term and the unused slots
+                    // for the interrupts this runtime does not have: time, periph, dom, surface without -s term and the unused slots
                     let mut dummies = [Dummy {}, Dummy {}, Dummy {}, Dummy {}, Dummy {}, Dummy {}, Dummy {}, Dummy {}];
                     let mut term = int_surface_term::IntSurface { w: 64, h: 40, clip: [0, 0, 63, 39], bitmap: &mut buf };
 
                     loop {
                         {
                             // every interrupt at its INDEX, see virtmach::interrupts::builtin_index
-                            let [time, unused4, unused5, unused6, unused7, periph, no_surface, _] = &mut dummies;
+                            let [time, unused4, unused5, unused6, unused7, periph, no_surface, dom] = &mut dummies;
                             let surface: &mut dyn SoftInterrupt = match surface { "term" => &mut term, _ => no_surface };
-                            let interrupts: &mut [&mut dyn SoftInterrupt] = &mut [ &mut math, &mut proc, &mut string_int, time, unused4, unused5, unused6, unused7, periph, surface ];
+                            let interrupts: &mut [&mut dyn SoftInterrupt] = &mut [ &mut math, &mut proc, &mut string_int, time, unused4, unused5, unused6, unused7, periph, surface, dom ];
                             debug_assert!(interrupts.iter().enumerate().all(|(slot, int)| virtmach::interrupts::builtin_index(int.name()).is_none_or(|index| index as usize == slot)));
                             vm.run(1024, interrupts);
                         }

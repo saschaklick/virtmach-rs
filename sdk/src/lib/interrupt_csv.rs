@@ -76,8 +76,8 @@ pub fn load_interrupts(dirs: &[PathBuf], names: &[String]) -> Result<(Vec<String
 }
 
 /// The built-in interrupts that have a csv in the repository's include/
-pub const BUILTIN: [&str; 6] = [interrupts::math::NAME, interrupts::proc::NAME, interrupts::string::NAME,
-    interrupts::time::NAME, interrupts::surface::NAME, interrupts::periph::NAME];
+pub const BUILTIN: [&str; 7] = [interrupts::math::NAME, interrupts::proc::NAME, interrupts::string::NAME,
+    interrupts::time::NAME, interrupts::surface::NAME, interrupts::dom::NAME, interrupts::periph::NAME];
 
 /// Writes the help of the interrupts as csv, under one header, see virtmach::interrupts::help. The filter is
 /// INTERRUPT, INTERRUPT.FUNCTION or .FUNCTION, each a name or a number; empty is everything. No names

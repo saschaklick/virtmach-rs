@@ -29,7 +29,7 @@ impl <S: Storage> SoftInterrupt<S> for IntPeriph<'_> {
             #[cfg(feature = "gpio")]
             periph::GPIO..periph::PWM => self.gpio.call(vm, op - periph::GPIO),
             #[cfg(feature = "pwm")]
-            periph::PWM..periph::UART => self.pwm.call(vm, op - periph::PWM),
+            periph::PWM..periph::ADC => self.pwm.call(vm, op - periph::PWM),
             #[cfg(any(feature = "uart_tx", feature = "uart_rx"))]
             periph::UART..periph::I2C => self.uart.call(vm, op - periph::UART),
             #[cfg(feature = "i2c")]

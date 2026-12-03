@@ -31,6 +31,7 @@ fn main() -> Result<(), String> {
     write(&dir, interrupts::proc::NAME, &interrupts::proc::FUNCTIONS)?;
     write(&dir, interrupts::string::NAME, &interrupts::string::FUNCTIONS)?;
     write(&dir, interrupts::surface::NAME, &interrupts::surface::FUNCTIONS)?;
+    write(&dir, interrupts::dom::NAME, &interrupts::dom::FUNCTIONS)?;
     write(&dir, interrupts::periph::NAME, &interrupts::periph::FUNCTIONS)?;
     write(&dir, interrupts::time::NAME, &interrupts::time::FUNCTIONS)?;
     Ok(())

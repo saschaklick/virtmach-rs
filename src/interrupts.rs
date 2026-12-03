@@ -9,12 +9,13 @@ pub mod math_random;
 pub mod math_trig;
 pub mod string;
 pub mod surface;
+pub mod dom;
 pub mod periph;
 pub mod time;
 
 /// Built-in interrupts have fixed numbers, their INDEX, so programs compiled with any selection of
 /// them run on every runtime that places them there. Unused numbers are filled with dummy.
-pub const BUILTIN_SLOTS: u8 = 10;
+pub const BUILTIN_SLOTS: u8 = 11;
 
 /// Interrupt numbers are 4 bits in the INT instruction
 pub const MAX_SLOTS: u8 = 16;
@@ -27,6 +28,7 @@ pub fn builtin_index(name: &str) -> Option<u8> {
         n if n == string::NAME => Some(string::INDEX),
         n if n == time::NAME => Some(time::INDEX),
         n if n == surface::NAME => Some(surface::INDEX),
+        n if n == dom::NAME => Some(dom::INDEX),
         n if n == periph::NAME => Some(periph::INDEX),
         _ => None
     }
@@ -404,7 +406,7 @@ mod tests {
         assert_eq!(interrupt_numbers(&["proc", "math", "surface"]), Ok(std::vec![1, 0, 9]));
         assert_eq!(interrupt_numbers(&["math", "proc", "surface"]), Ok(std::vec![0, 1, 9]));
         // not built in: after the built-in numbers in the given order
-        assert_eq!(interrupt_numbers(&["joystick", "math", "sound"]), Ok(std::vec![10, 0, 11]));
+        assert_eq!(interrupt_numbers(&["joystick", "math", "sound"]), Ok(std::vec![11, 0, 12]));
         assert!(interrupt_numbers(&["math", "math"]).is_err());
         assert!(interrupt_numbers(&["a", "b", "c", "d", "e", "f", "g"]).is_err());
         assert_eq!(builtin_index(dummy::NAME), None);

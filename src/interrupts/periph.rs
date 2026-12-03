@@ -1,11 +1,11 @@
-//! Peripheral templates for microcontrollers: GPIO, PWM, UART and I2C in one interrupt.
+//! Peripheral templates for microcontrollers: GPIO, PWM, ADC, UART and I2C in one interrupt.
 //!
 //! Only the stack handling is done here: every function pops its arguments, pushes 0 for each
 //! return value and sets RuntimeError::UnimplementedInterruptFunc. Copy this into the firmware
 //! and replace the cases with calls into the embedded framework (HAL) of the target.
 //!
 //! The functions of each peripheral start at their own number and are named after it, so gpio
-//! setup is `gpio_setup` at 20, pwm starts at 40, uart at 60 and i2c at 80. The numbers of a
+//! setup is `gpio_setup` at 20, pwm starts at 40, adc at 50, uart at 60 and i2c at 80. The numbers of a
 //! peripheral are free from the next one, so it can grow.
 //!
 //! # GPIO (gpio_*, from 20)
@@ -35,6 +35,22 @@
 //! or a pin that was not set up are an InterruptError.
 //!
 //! stop drives the pin low and stops its output, setup starts it again.
+//!
+//! # ADC (adc_*, from 50)
+//!
+//! Analog inputs are addressed by pin number like in gpio. Only some pins of a target can be read,
+//! the others are an InterruptError.
+//!
+//! setup makes the pin an analog input and sets the resolution in bits, 0 keeps the default of the
+//! target. It returns the resolution actually used, or 0 if the pin cannot be used, then the pin
+//! stays as it was. The reference is shared by all pins: 0 is the supply voltage, 1 the internal
+//! reference of the target, 2 an external reference pin. Reading a pin that was not set up is an
+//! InterruptError.
+//!
+//! read returns the raw value, 0 up to 2^bits - 1, so it depends on the resolution. read_mv
+//! returns the voltage in millivolts instead (up to VMAtom::MAX, 32767 mV with 16 bit atoms),
+//! using the reference. read_scaled returns the value scaled to 0..max, so
+//! read_scaled(pin, 100) is a percentage of the full range, whatever the resolution is.
 //!
 //! # UART (uart_*, from 60)
 //!
@@ -72,10 +88,11 @@ pub const INDEX: u8 = 8;
 /// The number of the first function of each peripheral
 pub const GPIO: VMAtom = 20;
 pub const PWM: VMAtom = 40;
+pub const ADC: VMAtom = 50;
 pub const UART: VMAtom = 60;
 pub const I2C: VMAtom = 80;
 
-pub const FUNCTIONS: [SoftInterruptFunction;33] = [
+pub const FUNCTIONS: [SoftInterruptFunction;38] = [
     SoftInterruptFunction { no: 20, name: "gpio_setup", arguments: 2, returns: 0, help: "Set the pin mode, 0 input, 1 output, 2 open-drain (pin,mode)->()" },
     SoftInterruptFunction { no: 21, name: "gpio_set_pull", arguments: 2, returns: 0, help: "Set the pull resistor, 0 none, 1 up, 2 down (pin,pull)->()" },
     SoftInterruptFunction { no: 22, name: "gpio_write", arguments: 2, returns: 0, help: "Set an output low or high (pin,level)->()" },
@@ -89,6 +106,11 @@ pub const FUNCTIONS: [SoftInterruptFunction;33] = [
     SoftInterruptFunction { no: 41, name: "pwm_duty", arguments: 3, returns: 0, help: "Set the duty cycle to value/max (pin,value,max)->()" },
     SoftInterruptFunction { no: 42, name: "pwm_pulse", arguments: 2, returns: 0, help: "Set the high time in microseconds (pin,microseconds)->()" },
     SoftInterruptFunction { no: 43, name: "pwm_stop", arguments: 1, returns: 0, help: "Stop PWM on a pin and drive it low (pin)->()" },
+    SoftInterruptFunction { no: 50, name: "adc_setup", arguments: 2, returns: 1, help: "Make a pin an analog input with a resolution in bits, 0 for the default, returns the resolution used or 0 (pin,bits)->(actual)" },
+    SoftInterruptFunction { no: 51, name: "adc_reference", arguments: 1, returns: 0, help: "Set the reference of all pins, 0 supply, 1 internal, 2 external (reference)->()" },
+    SoftInterruptFunction { no: 52, name: "adc_read", arguments: 1, returns: 1, help: "Read the raw value, 0 to 2^bits-1 (pin)->(value)" },
+    SoftInterruptFunction { no: 53, name: "adc_read_mv", arguments: 1, returns: 1, help: "Read the voltage in millivolts (pin)->(millivolts)" },
+    SoftInterruptFunction { no: 54, name: "adc_read_scaled", arguments: 2, returns: 1, help: "Read the value scaled to 0..max (pin,max)->(value)" },
     SoftInterruptFunction { no: 60, name: "uart_setup", arguments: 3, returns: 0, help: "Set up a port, baud rate / 10, config 0 is 8N1 (port,baud,config)->()" },
     SoftInterruptFunction { no: 61, name: "uart_available", arguments: 1, returns: 1, help: "Number of received bytes waiting to be read (port)->(count)" },
     SoftInterruptFunction { no: 62, name: "uart_read", arguments: 1, returns: 1, help: "Read one received byte, -1 if there is none (port)->(byte)" },
@@ -139,6 +161,11 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
             41 => { let (_pin, _value, _max) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
             42 => { let (_pin, _microseconds) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
             43 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            50 => { let (_pin, _bits) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            51 => { let _reference = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            52 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            53 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            54 => { let (_pin, _max) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
             60 => { let (_port, _baud, _config) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
             61 => { let _port = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
             62 => { let _port = vm.stack_pop(); vm.stack_push(-1); vm.error = RuntimeError::UnimplementedInterruptFunc; }
