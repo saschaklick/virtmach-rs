@@ -25,9 +25,9 @@ impl <S: Storage> VirtMach <'_, S> {
         writer.write_str("state,error,prg,pc,sp,reg,zero,carry,sign,atom\r\n").expect("");
         writer.write_fmt(format_args!("{:?},", self.state)).expect("");
         match self.error {            
-            RuntimeError::UnhandledInterrupt(int) => { writer.write_fmt(format_args!("UnimplementedInterrupt_{}", int)).expect(""); },
-            RuntimeError::UnimplementedInterruptFunc(int, op) => { writer.write_fmt(format_args!("UnimplementedInterruptFunc{}_{}", int, op)).expect(""); },
-            RuntimeError::InterruptError(int, op) => { writer.write_fmt(format_args!("InterruptError_{}_{}", int, op)).expect(""); },
+            RuntimeError::UnhandledInterrupt(int) => { writer.write_fmt(format_args!("UnimplementedInterrupt:{}", int)).expect(""); },
+            RuntimeError::UnimplementedInterruptFunc(int, op) => { writer.write_fmt(format_args!("UnimplementedInterruptFunc:{}:{}", int, op)).expect(""); },
+            RuntimeError::InterruptError(int, op) => { writer.write_fmt(format_args!("InterruptError:{}:{}", int, op)).expect(""); },
             _ => { writer.write_fmt(format_args!("{:?}", self.state)).expect(""); }
         }        
         writer.write_fmt(format_args!(",\"{}\",{},{},{},{},{},{},{},{}\r\n",                        
