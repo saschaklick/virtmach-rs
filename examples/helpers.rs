@@ -200,14 +200,14 @@ pub struct SimGpio {
 impl SimGpio {
     fn pin(&mut self, vm: &mut VirtMach, op: VMAtom, pin: VMAtom) -> Option<&mut SimPin> {
         let found = usize::try_from(pin).ok().and_then(|p| self.pins.get_mut(p));
-        if found.is_none() { vm.error = RuntimeError::InterruptError(periph::NAME, (op + periph::GPIO) as u8); }
+        if found.is_none() { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO); }
         found
     }
 
     /// The pins of a port with their bit in the mask
     fn port(&mut self, vm: &mut VirtMach, op: VMAtom, port: VMAtom) -> Option<impl Iterator<Item = (u32, &mut SimPin)>> {
         let first = usize::try_from(port).ok().map(|p| p * VMAtom::BITS as usize).filter(|p| *p < SIM_PINS);
-        let Some(first) = first else { vm.error = RuntimeError::InterruptError(periph::NAME, (op + periph::GPIO) as u8); return None };
+        let Some(first) = first else { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO); return None };
         Some(self.pins[first..].iter_mut().take(VMAtom::BITS as usize).enumerate().map(|(n, pin)| (n as u32, pin)))
     }
 }
@@ -216,10 +216,10 @@ impl SimGpio {
     /// Calls the function op of the periph interrupt, which is one of this peripheral's
     fn call_op(&mut self, vm: &mut VirtMach, op: VMAtom) {
         self.called = true;
-        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op as u8); return };
+        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::GPIO;
         match op {
-            0 | 1 if !(0..=2).contains(&args[1]) => { vm.error = RuntimeError::InterruptError(periph::NAME, (op + periph::GPIO) as u8); }
+            0 | 1 if !(0..=2).contains(&args[1]) => { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO); }
             0 => { if let Some(pin) = self.pin(vm, op, args[0]) { pin.mode = args[1]; } }
             1 => { if let Some(pin) = self.pin(vm, op, args[0]) { pin.pull = args[1]; } }
             2 => { if let Some(pin) = self.pin(vm, op, args[0]) { pin.output = args[1] != 0; } }
@@ -242,7 +242,7 @@ impl SimGpio {
                     .fold(0 as VMAtom, |values, (bit, pin)| values | ((pin.level() as VMAtom) << bit));
                 vm.stack_push(values & mask);
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, (op + periph::GPIO) as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op + periph::GPIO); }
         }
     }
 }
@@ -294,10 +294,10 @@ impl SimUart {
     /// Calls the function op of the periph interrupt, which is one of this peripheral's
     fn call_op(&mut self, vm: &mut VirtMach, op: VMAtom) {
         self.called = true;
-        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op as u8); return };
+        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::UART;
         if args[0] != 0 {
-            vm.error = RuntimeError::InterruptError(periph::NAME, (op + periph::UART) as u8);
+            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::UART);
             match op { 2 => vm.stack_push(-1), 1 | 4 | 10..=13 => vm.stack_push(0), _ => {} }
             return;
         }
@@ -330,7 +330,7 @@ impl SimUart {
                 let sent = self.send(&bytes);
                 vm.stack_push(sent);
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, (op + periph::UART) as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op + periph::UART); }
         }
     }
 }
@@ -390,10 +390,10 @@ impl SimI2c {
     /// Calls the function op of the periph interrupt, which is one of this peripheral's
     fn call_op(&mut self, vm: &mut VirtMach, op: VMAtom) {
         self.called = true;
-        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op as u8); return };
+        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::I2C;
         if args[0] != 0 {
-            vm.error = RuntimeError::InterruptError(periph::NAME, (op + periph::I2C) as u8);
+            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::I2C);
             if op != 0 { vm.stack_push(0); }
             return;
         }
@@ -424,7 +424,7 @@ impl SimI2c {
                 self.write(&bytes);
                 self.read_into_memory(vm, args[4], args[5])
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, (op + periph::I2C) as u8); 0 }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op + periph::I2C); 0 }
         };
         vm.stack_push(result);
     }
@@ -504,13 +504,13 @@ impl SoftInterrupt for SimTime {
 
     fn call(&mut self, vm: &mut VirtMach) {
         let op = vm.stack_pop();
-        let Some(args) = pop_arguments(vm, &time::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(time::NAME, op as u8); return };
+        let Some(args) = pop_arguments(vm, &time::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(time::NAME, op); return };
         let now = Instant::now();
         let since_epoch = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
         match op {
             0 | 1 => {
                 let Some(interval) = interval(args[0], args[1]) else {
-                    vm.error = RuntimeError::InterruptError(time::NAME, op as u8);
+                    vm.error = RuntimeError::InterruptError(time::NAME, op);
                     if op == 1 { vm.stack_push(0); }
                     return;
                 };
@@ -524,7 +524,7 @@ impl SoftInterrupt for SimTime {
             }
             3 => match interval(args[0], args[1]) {
                 Some(tick) => { self.tick = tick; }
-                None => { vm.error = RuntimeError::InterruptError(time::NAME, op as u8); }
+                None => { vm.error = RuntimeError::InterruptError(time::NAME, op); }
             }
             10 => {
                 let ms = since_epoch.as_millis() % 86_400_000;
@@ -534,7 +534,7 @@ impl SoftInterrupt for SimTime {
                 let (year, month, day) = civil_from_days((since_epoch.as_secs() / 86_400) as i64);
                 for value in [year, month, day] { vm.stack_push(value as VMAtom); }
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(time::NAME, op as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(time::NAME, op); }
         }
     }
 }
@@ -564,10 +564,10 @@ impl SimPwm {
     /// Calls the function op of the periph interrupt, which is one of this peripheral's
     fn call_op(&mut self, vm: &mut VirtMach, op: VMAtom) {
         self.called = true;
-        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op as u8); return };
+        let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::PWM;
         let Some(output) = usize::try_from(args[0]).ok().and_then(|p| self.outputs.get_mut(p)) else {
-            vm.error = RuntimeError::InterruptError(periph::NAME, (op + periph::PWM) as u8);
+            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::PWM);
             if op == 0 { vm.stack_push(0); }
             return;
         };
@@ -585,11 +585,11 @@ impl SimPwm {
                 };
                 match (duty, output) {
                     (Some(duty), Some(out)) => { out.duty = duty; }
-                    _ => { vm.error = RuntimeError::InterruptError(periph::NAME, (op + periph::PWM) as u8); }
+                    _ => { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::PWM); }
                 }
             }
             3 => { *output = None; }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, (op + periph::PWM) as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op + periph::PWM); }
         }
     }
 }
@@ -619,7 +619,7 @@ impl SoftInterrupt for SimPeripherals {
             op if (periph::PWM..periph::UART).contains(&op) => self.pwm.call_op(vm, op),
             op if (periph::UART..periph::I2C).contains(&op) => self.uart.call_op(vm, op),
             op if (periph::I2C..).contains(&op) => self.i2c.call_op(vm, op),
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); }
         }
     }
 }

@@ -133,13 +133,13 @@ impl SoftInterrupt for IntSurface <'_> {
             20 => {
                 // a bitmap has the two colors off and on, there is no palette to change, only the index is checked
                 let (index, _color) = (vm.stack_pop(), vm.stack_pop());
-                if !(0..=1).contains(&index) { vm.error = RuntimeError::InterruptError(surface::NAME, op as u8); }
+                if !(0..=1).contains(&index) { vm.error = RuntimeError::InterruptError(surface::NAME, op); }
             }
             21 => {
                 let (r, g, b) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop());
                 vm.stack_push(Color::from_rgb(r, g, b));
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(surface::NAME, op as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(surface::NAME, op); }
         }        
     }
 }

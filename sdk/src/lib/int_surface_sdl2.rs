@@ -134,14 +134,14 @@ impl SoftInterrupt for IntSurface <'_> {
                 let (index, color) = (vm.stack_pop(), VmColor::to_rgba(vm.stack_pop()));
                 match index {
                     0 | 1 => self.palette[index as usize] = Color::RGBA(color[0], color[1], color[2], color[3]),
-                    _ => vm.error = RuntimeError::InterruptError(interrupts::surface::NAME, op as u8)
+                    _ => vm.error = RuntimeError::InterruptError(interrupts::surface::NAME, op)
                 }
             }
             21 => {
                 let (r, g, b) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop());
                 vm.stack_push(VmColor::from_rgb(r, g, b));
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(interrupts::surface::NAME, op as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(interrupts::surface::NAME, op); }
         }        
     }
 

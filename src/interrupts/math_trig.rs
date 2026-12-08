@@ -354,7 +354,7 @@ pub fn call<S: Storage>(vm: &mut VirtMach<S>, op: VMAtom) {
         23 => { let deg = vm.stack_pop(); (deg_to_rad(deg), false) }
         24 => { let angle = vm.stack_pop(); rad_to_deg(angle) }
         25 => { let (value, factor) = (vm.stack_pop(), vm.stack_pop()); scale(value, factor) }
-        _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(super::math::NAME, op as u8); (0, false) }
+        _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(super::math::NAME, op); (0, false) }
     };
     vm.processor.zero = res.0 == 0;
     vm.processor.carry = res.1;

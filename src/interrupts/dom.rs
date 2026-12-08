@@ -57,20 +57,20 @@ impl SoftInterrupt for Interrupt {
     fn call(&mut self, vm: &mut VirtMach) {
         let op = vm.stack_pop();
         match op {
-            0 => { let _db_index = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            1 | 2 => { let _node_idx = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            3 | 4 | 8 | 9 | 16 | 17 | 18 => { let (_a, _b) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }            
-            14 => { let (_node_idx, _border_idx) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            5 | 6 | 7 => { let _node_idx = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            10 | 15 => { let (_node_idx, _a, _b) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            11 => { let _node_idx = vm.stack_pop(); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            12 | 13 => { let (_node_idx, _n, _e, _s, _w) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            24 | 25 => { let _page_idx_or_db_index = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            19 => { let _node_idx = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            20 => { let _node_idx = vm.stack_pop(); for _ in 0..4 { vm.stack_push(0); } vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            21 => { vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            22 | 23 | 26 => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            0 => { let _db_index = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            1 | 2 => { let _node_idx = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            3 | 4 | 8 | 9 | 16 | 17 | 18 => { let (_a, _b) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }            
+            14 => { let (_node_idx, _border_idx) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            5 | 6 | 7 => { let _node_idx = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            10 | 15 => { let (_node_idx, _a, _b) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            11 => { let _node_idx = vm.stack_pop(); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            12 | 13 => { let (_node_idx, _n, _e, _s, _w) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            24 | 25 => { let _page_idx_or_db_index = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            19 => { let _node_idx = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            20 => { let _node_idx = vm.stack_pop(); for _ in 0..4 { vm.stack_push(0); } vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            21 => { vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            22 | 23 | 26 => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
         }
     }
 }

@@ -1,3 +1,5 @@
+use crate::VMAtom;
+
 #[derive(Debug)]
 #[derive(PartialEq)]
 #[derive(Clone)]
@@ -14,8 +16,8 @@ pub enum RuntimeError {
     HeapUnderflow,
     HeapCrash,
     UnhandledInterrupt(u8),
-    UnimplementedInterruptFunc(&'static str, u8),    
-    InterruptError(&'static str, u8),
+    UnimplementedInterruptFunc(&'static str, VMAtom),    
+    InterruptError(&'static str, VMAtom),
     DictionaryOutOfBound,
     AllocFailed,
     AllocFeatureRequired

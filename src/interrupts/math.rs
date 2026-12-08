@@ -96,7 +96,7 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
                     3 => ( !a, false),
                     #[cfg(feature = "int_math_sqr")]
                     10 => { match isqrt(a) { Some(r) => (r, false), None => { vm.error = RuntimeError::IllegalInstructionValue; (0, false) } } }
-                    _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); (0, false) }
+                    _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); (0, false) }
                 };               
                 vm.processor.zero = res.0 == 0;
                 vm.processor.carry = res.1;
@@ -113,11 +113,11 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
                     4  => { res = (a << (b as u32), false); }
                     5  => { res = (a >> (b as u32), false); }
                     6  => { res = a.overflowing_mul(b); }                    
-                    7  => { res = if b != 0 { a.overflowing_div(b) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op as u8); } }
-                    8  => { res = if b != 0 { (a % b, false) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op as u8); } }
+                    7  => { res = if b != 0 { a.overflowing_div(b) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op); } }
+                    8  => { res = if b != 0 { (a % b, false) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op); } }
                     #[cfg(feature = "int_math_pow")]
                     9  => { res = pow(a, b); }                                          
-                    _ => { res = (0, false); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+                    _ => { res = (0, false); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
                 }
                 vm.processor.zero = res.0 == 0;
                 vm.processor.carry = res.1;
@@ -130,7 +130,7 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
             12 => { math_random::seed(vm); }
             #[cfg(feature = "int_math_trig")]
             20..=25 => { math_trig::call(vm, op); }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
         }
     }
 
