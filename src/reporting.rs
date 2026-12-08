@@ -27,7 +27,7 @@ impl <S: Storage> VirtMach <'_, S> {
         match self.error {            
             RuntimeError::UnhandledInterrupt(int) => { writer.write_fmt(format_args!("UnimplementedInterrupt:{}", int)).expect(""); },
             RuntimeError::UnimplementedInterruptFunc(int, op) => { writer.write_fmt(format_args!("UnimplementedInterruptFunc:{}:{}", int, op)).expect(""); },
-            RuntimeError::InterruptError(int, op) => { writer.write_fmt(format_args!("InterruptError:{}:{}", int, op)).expect(""); },
+            RuntimeError::InterruptError(int, op, message) => { writer.write_fmt(format_args!("InterruptError:{}:{}:{}", int, op, message)).expect(""); },
             _ => { writer.write_fmt(format_args!("{:?}", self.state)).expect(""); }
         }        
         writer.write_fmt(format_args!(",\"{}\",{},{},{},{},{},{},{},{}\r\n",                        

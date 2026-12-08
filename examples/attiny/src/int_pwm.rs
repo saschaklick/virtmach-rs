@@ -171,7 +171,7 @@ impl IntPwm<'_> {
     /// Calls the function op of the periph interrupt, counted from the first function of the peripheral
     pub fn call<S: Storage>(&mut self, vm: &mut VirtMach<S>, op: VMAtom) {
         if !(0..=3).contains(&op) {
-            vm.error = RuntimeError::UnimplementedInterruptFunc(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::PWM) as u8);
+            vm.error = RuntimeError::UnimplementedInterruptFunc(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::PWM);
             return;
         }
         // pin, then frequency, value or microseconds, then max
@@ -187,7 +187,7 @@ impl IntPwm<'_> {
             _ => true
         };
         if !valid {
-            vm.error = RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::PWM) as u8);
+            vm.error = RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::PWM, virtmach::msg::PWM_PIN);
             if op == 0 { vm.stack_push(0); }
             return;
         }

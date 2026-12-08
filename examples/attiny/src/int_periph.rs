@@ -34,7 +34,7 @@ impl <S: Storage> SoftInterrupt<S> for IntPeriph<'_> {
             periph::UART..periph::I2C => self.uart.call(vm, op - periph::UART),
             #[cfg(feature = "i2c")]
             periph::I2C.. => self.i2c.call(vm, op - periph::I2C),
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); }
         }
     }
 }

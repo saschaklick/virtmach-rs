@@ -200,14 +200,14 @@ pub struct SimGpio {
 impl SimGpio {
     fn pin(&mut self, vm: &mut VirtMach, op: VMAtom, pin: VMAtom) -> Option<&mut SimPin> {
         let found = usize::try_from(pin).ok().and_then(|p| self.pins.get_mut(p));
-        if found.is_none() { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO); }
+        if found.is_none() { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO, virtmach::msg::PIN_RANGE); }
         found
     }
 
     /// The pins of a port with their bit in the mask
     fn port(&mut self, vm: &mut VirtMach, op: VMAtom, port: VMAtom) -> Option<impl Iterator<Item = (u32, &mut SimPin)>> {
         let first = usize::try_from(port).ok().map(|p| p * VMAtom::BITS as usize).filter(|p| *p < SIM_PINS);
-        let Some(first) = first else { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO); return None };
+        let Some(first) = first else { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO, virtmach::msg::PORT_RANGE); return None };
         Some(self.pins[first..].iter_mut().take(VMAtom::BITS as usize).enumerate().map(|(n, pin)| (n as u32, pin)))
     }
 }
@@ -219,7 +219,7 @@ impl SimGpio {
         let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::GPIO;
         match op {
-            0 | 1 if !(0..=2).contains(&args[1]) => { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO); }
+            0 | 1 if !(0..=2).contains(&args[1]) => { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::GPIO, virtmach::msg::MODE_PULL); }
             0 => { if let Some(pin) = self.pin(vm, op, args[0]) { pin.mode = args[1]; } }
             1 => { if let Some(pin) = self.pin(vm, op, args[0]) { pin.pull = args[1]; } }
             2 => { if let Some(pin) = self.pin(vm, op, args[0]) { pin.output = args[1] != 0; } }
@@ -297,7 +297,7 @@ impl SimUart {
         let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::UART;
         if args[0] != 0 {
-            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::UART);
+            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::UART, virtmach::msg::PORT_ZERO);
             match op { 2 => vm.stack_push(-1), 1 | 4 | 10..=13 => vm.stack_push(0), _ => {} }
             return;
         }
@@ -393,7 +393,7 @@ impl SimI2c {
         let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::I2C;
         if args[0] != 0 {
-            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::I2C);
+            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::I2C, virtmach::msg::PORT_ZERO);
             if op != 0 { vm.stack_push(0); }
             return;
         }
@@ -510,7 +510,7 @@ impl SoftInterrupt for SimTime {
         match op {
             0 | 1 => {
                 let Some(interval) = interval(args[0], args[1]) else {
-                    vm.error = RuntimeError::InterruptError(time::NAME, op);
+                    vm.error = RuntimeError::InterruptError(time::NAME, op, virtmach::msg::INTERVAL);
                     if op == 1 { vm.stack_push(0); }
                     return;
                 };
@@ -524,7 +524,7 @@ impl SoftInterrupt for SimTime {
             }
             3 => match interval(args[0], args[1]) {
                 Some(tick) => { self.tick = tick; }
-                None => { vm.error = RuntimeError::InterruptError(time::NAME, op); }
+                None => { vm.error = RuntimeError::InterruptError(time::NAME, op, virtmach::msg::NEG_TICK); }
             }
             10 => {
                 let ms = since_epoch.as_millis() % 86_400_000;
@@ -567,7 +567,7 @@ impl SimPwm {
         let Some(args) = pop_arguments(vm, &periph::FUNCTIONS, op) else { vm.error = RuntimeError::UnimplementedInterruptFunc(periph::NAME, op); return };
         let op = op - periph::PWM;
         let Some(output) = usize::try_from(args[0]).ok().and_then(|p| self.outputs.get_mut(p)) else {
-            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::PWM);
+            vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::PWM, virtmach::msg::PIN_RANGE);
             if op == 0 { vm.stack_push(0); }
             return;
         };
@@ -585,7 +585,7 @@ impl SimPwm {
                 };
                 match (duty, output) {
                     (Some(duty), Some(out)) => { out.duty = duty; }
-                    _ => { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::PWM); }
+                    _ => { vm.error = RuntimeError::InterruptError(periph::NAME, op + periph::PWM, virtmach::msg::PIN_NOT_SETUP); }
                 }
             }
             3 => { *output = None; }

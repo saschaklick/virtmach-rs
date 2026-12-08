@@ -148,7 +148,7 @@ impl IntI2c<'_> {
             4 | 10 | 11 | 13 => 4,
             12 => 5,
             14 => 6,
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::I2C) as u8); return; }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::I2C); return; }
         };
         let mut args = [0 as VMAtom; 6];
         for arg in args.iter_mut().take(count) {
@@ -164,14 +164,14 @@ impl IntI2c<'_> {
                 self.port.ddrb().modify(|r, w| unsafe { w.bits(r.bits() & !(SDA | SCL)) });
                 self.delay = Some(LOOPS_AT_1KHZ / (device as u32).min(0xffff) as u16);
             } else {
-                vm.error = RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::I2C) as u8);
+                vm.error = RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::I2C, virtmach::msg::I2C_SETUP_ARGS);
             }
             return;
         }
 
         let fail = |vm: &mut VirtMach<S>, error| { vm.error = error; vm.stack_push(0); };
         if port != 0 || !(0..128).contains(&device) || self.delay.is_none() {
-            return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::I2C) as u8));
+            return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::I2C, virtmach::msg::I2C_NOT_READY));
         }
         // the bytes in buf from start to end are written, then read bytes are read into it, those
         // of read_mem and write_read_mem go to memory from dest
@@ -194,7 +194,7 @@ impl IntI2c<'_> {
                 }
             }
             12 => {
-                if b < 0 || c < 0 { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::I2C) as u8)); }
+                if b < 0 || c < 0 { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::I2C, virtmach::msg::NEG_START_LENGTH)); }
                 if !vm.has_bin(a as u8) { return fail(vm, RuntimeError::DictionaryOutOfBound); }
                 // the part from start that is in the buffer
                 end = vm.copy_bin(a as u8, &mut buf).min(BUF);
@@ -202,7 +202,7 @@ impl IntI2c<'_> {
                 end = end.min(start.saturating_add(c as usize));
             }
             13 => {
-                if !(0..=BUF as VMAtom).contains(&b) { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::I2C) as u8)); }
+                if !(0..=BUF as VMAtom).contains(&b) { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::I2C, virtmach::msg::READ_LENGTH)); }
                 read = b as usize;
             }
             _ => {}

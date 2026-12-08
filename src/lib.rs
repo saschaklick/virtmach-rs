@@ -35,6 +35,7 @@ pub use atom::*;
 pub use virtmach::*;
 pub use processor::*;
 pub use string::VMStringIndex;
+pub use errors::msg;
 
 cfg_block!{
     #[cfg(feature="compile")] {

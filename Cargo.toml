@@ -27,6 +27,7 @@ int_math_pow = []
 int_math_sqr = []
 int_math_random = []
 int_math_trig = []
+detailed_errors = []
 int_math_full = ["int_math_pow", "int_math_sqr", "int_math_random", "int_math_trig"]
 
 [dependencies]

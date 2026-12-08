@@ -761,7 +761,7 @@ mod tests {
 
         // reading past the last item stops the vm with an error
         let run = run_src("REM past\nDEFINT A-Z\nREQ math\nREAD A, B\nDATA 1\n", 0);
-        assert_eq!(run.error, RuntimeError::InterruptError("math", 7));
+        assert_eq!(run.error, RuntimeError::InterruptError("math", 7, virtmach::msg::ZERO_DIVISION));
         assert_eq!(run.get("A"), 1);
         // DATA in a SUB belongs to the same list, READ in a SUB works
         let run = run_src("REM sub\nDEFINT A-Z\nREQ math\nSUB r\n  READ X\n  SHARED Y\n  Y = X\nEND SUB\nr\nr\nDATA 5, 6\n", 0);

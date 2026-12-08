@@ -22,7 +22,7 @@ impl IntGpio<'_> {
     /// Calls the function op of the periph interrupt, counted from the first function of the peripheral
     pub fn call<S: Storage>(&mut self, vm: &mut VirtMach<S>, op: VMAtom) {
         if !matches!(op, 0..=6 | 10 | 11) {
-            vm.error = RuntimeError::UnimplementedInterruptFunc(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::GPIO) as u8);
+            vm.error = RuntimeError::UnimplementedInterruptFunc(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::GPIO);
             return;
         }
         let masked = op >= 10;
@@ -57,7 +57,7 @@ impl IntGpio<'_> {
                 _ => {}
             }
         } else {
-            vm.error = RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::GPIO) as u8);
+            vm.error = RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, op + virtmach::interrupts::periph::GPIO, virtmach::msg::PIN_PORT_RANGE);
         }
         if op == 6 || op == 11 {
             let values = if valid { self.port.pinb().read().bits() & bits } else { 0 };

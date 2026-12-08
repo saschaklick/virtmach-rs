@@ -20,6 +20,7 @@ math_trig = ["virtmach/int_math_trig"]
 math_random = ["virtmach/int_math_random"]
 math_sqr = ["virtmach/int_math_sqr"]
 math_pow = ["virtmach/int_math_pow"]
+detailed_errors = ["virtmach/detailed_errors"]
 
 [dependencies]
 panic-halt = "1.0.0"

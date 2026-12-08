@@ -113,8 +113,8 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
                     4  => { res = (a << (b as u32), false); }
                     5  => { res = (a >> (b as u32), false); }
                     6  => { res = a.overflowing_mul(b); }                    
-                    7  => { res = if b != 0 { a.overflowing_div(b) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op); } }
-                    8  => { res = if b != 0 { (a % b, false) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op); } }
+                    7  => { res = if b != 0 { a.overflowing_div(b) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op, crate::msg::ZERO_DIVISION); } }
+                    8  => { res = if b != 0 { (a % b, false) } else { (0, false) }; if b == 0 { vm.error = RuntimeError::InterruptError(NAME, op, crate::msg::ZERO_MODULO); } }
                     #[cfg(feature = "int_math_pow")]
                     9  => { res = pow(a, b); }                                          
                     _ => { res = (0, false); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }

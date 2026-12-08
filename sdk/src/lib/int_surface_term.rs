@@ -133,7 +133,7 @@ impl SoftInterrupt for IntSurface <'_> {
             20 => {
                 // a bitmap has the two colors off and on, there is no palette to change, only the index is checked
                 let (index, _color) = (vm.stack_pop(), vm.stack_pop());
-                if !(0..=1).contains(&index) { vm.error = RuntimeError::InterruptError(surface::NAME, op); }
+                if !(0..=1).contains(&index) { vm.error = RuntimeError::InterruptError(surface::NAME, op, virtmach::msg::INDEX_RANGE); }
             }
             21 => {
                 let (r, g, b) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop());
@@ -212,7 +212,7 @@ mod tests {
             assert_eq!(error, RuntimeError::NoError);
             assert_eq!(vm.stack_pop(), 777, "both arguments are popped and nothing is returned");
         }
-        assert_eq!(call(20, &[2, 0]).1, RuntimeError::InterruptError(surface::NAME, 20));
-        assert_eq!(call(20, &[-1, 0]).1, RuntimeError::InterruptError(surface::NAME, 20));
+        assert_eq!(call(20, &[2, 0]).1, RuntimeError::InterruptError(surface::NAME, 20, virtmach::msg::INDEX_RANGE));
+        assert_eq!(call(20, &[-1, 0]).1, RuntimeError::InterruptError(surface::NAME, 20, virtmach::msg::INDEX_RANGE));
     }
 }
