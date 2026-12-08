@@ -66,6 +66,6 @@ pub mod msg {
     message!(NOT_SETUP_CALLED, REQ_SETUP, "setup was not called");
     message!(PIN_NOT_SETUP, REQ_SETUP, "pin not set up or value out of range");
     message!(I2C_NOT_READY, REQ_SETUP, "port must be 0, device 0-127 and setup called first");
-    message!(ZERO_DIVISION, ZERO_DIV, "zero division");
-    message!(ZERO_MODULO, ZERO_DIV, "zero modulo");
+    message!(ZERO_DIVISION, ZERO_DIV, "division by zero");
+    message!(ZERO_MODULO, ZERO_DIV, "modulo by zero");
 }
