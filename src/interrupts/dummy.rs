@@ -28,7 +28,8 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
     }
 
     fn call(&mut self, vm: &mut VirtMach<S>) {  
-        vm.error = RuntimeError::UnimplementedInterruptFunc;
+        let op = vm.stack_pop() as u8;
+        vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op);
     }
 
 }

@@ -46,7 +46,7 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
             10 => { vm.load = (Some(vm.stack_pop()), None, vm.stack_pop() != 0); }
             #[cfg(feature = "alloc")]
             11 => { vm.load = (None, Some(vm.stack_pop() as VMStringIndex), vm.stack_pop() != 0); }
-            _  => { vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            _  => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
         }
     }
 

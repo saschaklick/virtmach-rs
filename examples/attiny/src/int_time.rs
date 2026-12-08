@@ -55,14 +55,14 @@ impl <S: Storage> SoftInterrupt<S> for IntTime<'_> {
                 let waited = match interval(seconds, milliseconds) {
                     Some(counts) if op == 0 => { self.clock.wait_until(self.clock.now().wrapping_add(counts)); return; }
                     Some(counts) => self.schedule.wait(self.clock, counts),
-                    None => { vm.error = RuntimeError::InterruptError; false }
+                    None => { vm.error = RuntimeError::InterruptError(time::NAME, op as u8); false }
                 };
                 if op == 1 { vm.stack_push(waited as VMAtom); }
             }
             3 => {
                 let (seconds, milliseconds) = (vm.stack_pop(), vm.stack_pop());
                 if seconds < 0 || milliseconds < 0 {
-                    vm.error = RuntimeError::InterruptError;
+                    vm.error = RuntimeError::InterruptError(time::NAME, op as u8);
                 } else {
                     self.tick.set((seconds as u32).saturating_mul(1000).saturating_add(milliseconds as u32));
                 }
@@ -70,9 +70,9 @@ impl <S: Storage> SoftInterrupt<S> for IntTime<'_> {
             // no RTC: get_time pushes hours, minutes, seconds, ms and get_date year, month, day
             10 | 11 => {
                 for _ in 0..(if op == 10 { 4 } else { 3 }) { vm.stack_push(0); }
-                vm.error = RuntimeError::UnimplementedInterruptFunc;
+                vm.error = RuntimeError::UnimplementedInterruptFunc(time::NAME, op as u8);
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(time::NAME, op as u8); }
         }
     }
 }

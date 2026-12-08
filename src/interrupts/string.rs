@@ -89,7 +89,7 @@ impl SoftInterrupt for Interrupt {
                 let order = vm.program.get_bin(index).cmp(vm.program.get_bin(second_index)) as i8;
                 vm.stack_push(order as VMAtom);
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
         }                
     }
 

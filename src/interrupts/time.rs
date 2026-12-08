@@ -59,16 +59,16 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
     }
 
     fn call(&mut self, vm: &mut VirtMach<S>) {
-        let op = vm.stack_pop();
+        let op = vm.stack_pop() as u8;
         match op {
-            0 => { let (_seconds, _milliseconds) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            1 => { let (_seconds, _milliseconds) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            3 => { let (_seconds, _milliseconds) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            0 => { let (_seconds, _milliseconds) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            1 => { let (_seconds, _milliseconds) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            3 => { let (_seconds, _milliseconds) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
             // pushed as hours, minutes, seconds, ms
-            10 => { for _ in 0..4 { vm.stack_push(0); } vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            10 => { for _ in 0..4 { vm.stack_push(0); } vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
             // pushed as year, month, day
-            11 => { for _ in 0..3 { vm.stack_push(0); } vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            11 => { for _ in 0..3 { vm.stack_push(0); } vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
         }
     }
 }

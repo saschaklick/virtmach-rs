@@ -31,13 +31,14 @@ pub struct VirtMach <'a, S: Storage = Ram> {
     code_start: usize,
     code_len: usize,
     pub error: RuntimeError,    
+    pub last_int: u8,    
     pub(crate) processor: Processor,
     pub state: Runtime,
     halt_on_brk: bool,
     #[cfg(not(feature = "alloc"))]
     pub load: (Option<VMAtom>, bool),
     #[cfg(feature = "alloc")]
-    pub load: (Option<VMAtom>,Option<VMStringIndex>, bool)    
+    pub load: (Option<VMAtom>,Option<VMStringIndex>, bool),    
 }
 
 impl VirtMach <'_> {
@@ -65,6 +66,7 @@ impl <'a, S: Storage> VirtMach <'a, S> {
             code_start: 2,
             code_len: 0,
             error: RuntimeError::NoError,
+            last_int: 0,            
             cycle_cnt: 0,
             processor: Processor::default(),
             state: Runtime::Ini,
@@ -210,11 +212,11 @@ impl <'a, S: Storage> VirtMach <'a, S> {
             x if x == (OpCode::JPZ as u8) => { if self.processor.zero { jmpchk(self, val, false); } }
             x if x == (OpCode::JPS as u8) => { if self.processor.sign { jmpchk(self, val, false); } }                      
             x if x == (OpCode::INT as u8) => {
-                let int_no = reg as usize;                
+                let int_no = reg as usize;                    
                 if int_no < interrupts.len() {               
                     interrupts[int_no].call(self);                    
                 }else{                        
-                    self.error = RuntimeError::UnhandledInterrupt;
+                    self.error = RuntimeError::UnhandledInterrupt(int_no as u8);
                 }
             }
             0x0f => {
@@ -227,10 +229,10 @@ impl <'a, S: Storage> VirtMach <'a, S> {
                     x if x == (OpCode::BRK as u8) => { if self.halt_on_brk == true { self.state = Runtime::Hlt; } else if inst_pos == 0 { self.halt_on_brk = true; } }
                     x if x == (OpCode::HLT as u8) => { self.state = Runtime::Hlt; }
                     x if x == (OpCode::END as u8) => { self.state = Runtime::Stp; }
-                    _ => { self.error = RuntimeError::IllegalInstruction; }
+                    _ => { self.error = RuntimeError::IllegalInstruction(op); }
                 }
             } 
-            _ => { self.error = RuntimeError::IllegalInstruction; }
+            _ => { self.error = RuntimeError::IllegalInstruction(op); }
         }
 
         if self.error != RuntimeError::NoError {

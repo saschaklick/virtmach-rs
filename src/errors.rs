@@ -4,7 +4,7 @@
 pub enum RuntimeError {
     NoError,
     MismatchedAtomType,
-    IllegalInstruction,
+    IllegalInstruction(u8),
     IllegalInstructionValue,
     RegisterOutOfBounds,
     ProgramOutOfBounds,
@@ -13,9 +13,9 @@ pub enum RuntimeError {
     HeapOverflow,
     HeapUnderflow,
     HeapCrash,
-    UnhandledInterrupt,
-    UnimplementedInterruptFunc,    
-    InterruptError,
+    UnhandledInterrupt(u8),
+    UnimplementedInterruptFunc(&'static str, u8),    
+    InterruptError(&'static str, u8),
     DictionaryOutOfBound,
     AllocFailed,
     AllocFeatureRequired

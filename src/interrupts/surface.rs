@@ -38,21 +38,21 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
     fn call(&mut self, vm: &mut VirtMach<S>) {
         let op = vm.stack_pop();
         match op {
-            0 => { let _color = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            1 => { let (_x, _y, _color) = (vm.stack_pop(), vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            2 | 3 => { let (_x, _y, _w, _h, _color) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            4 => { let (_x1, _y1, _x2, _y2, _color) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            5 => { let (_x, _y, _w, _h, _border_idx) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            6 => { let (_x, _y, _image_idx) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            10 => { let (_x, _y, _font_idx, _db_index) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            15 => { let (_font_idx, _db_index) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            16 => { vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            17 => { let _image_idx = vm.stack_pop(); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            18 => { vm.stack_push(0); vm.stack_push(0); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            19 => { let (_x, _y, _w, _h) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            20 => { let (_color_idx, _color) = (vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            21 => { let (_r, _g, _b) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            0 => { let _color = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            1 => { let (_x, _y, _color) = (vm.stack_pop(), vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            2 | 3 => { let (_x, _y, _w, _h, _color) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            4 => { let (_x1, _y1, _x2, _y2, _color) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            5 => { let (_x, _y, _w, _h, _border_idx) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            6 => { let (_x, _y, _image_idx) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            10 => { let (_x, _y, _font_idx, _db_index) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            15 => { let (_font_idx, _db_index) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            16 => { vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            17 => { let _image_idx = vm.stack_pop(); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            18 => { vm.stack_push(0); vm.stack_push(0); vm.stack_push(0); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            19 => { let (_x, _y, _w, _h) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            20 => { let (_color_idx, _color) = (vm.stack_pop(), Color::to_rgba(vm.stack_pop())); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            21 => { let (_r, _g, _b) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
         }
     }
 }

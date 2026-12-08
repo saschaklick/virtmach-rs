@@ -29,7 +29,7 @@ impl <S: Storage> VirtMach <'_, S> {
             self.program.id,
             self.cycle_cnt,
             self.processor.prog_cnt, self.processor.stack_ptr, self.processor.act_reg, self.processor.zero as u8, self.processor.carry as u8, self.processor.sign as u8,
-            core::mem::size_of::<VMAtom>() as u8
+            core::mem::size_of::<VMAtom>() as u8            
         )).expect("");
         Ok(())
     }
@@ -42,10 +42,6 @@ impl <S: Storage> VirtMach <'_, S> {
             writer.write_str("\r\n").expect("");
         }
         Ok(())
-    }
-
-    pub fn write_status<W: Write>(&self, mut writer: W) {                
-        let _ = writer.write_fmt(format_args!("{:12}: {:?}-{}-{:05}-{:05}", self.program.id, self.state, self.error.clone() as u8, self.processor.prog_cnt, self.processor.stack_ptr));
     }
     
     pub fn write_dashboard<W: Write>(&self, mut writer: W, mask: usize, disassm_lines: usize) {                

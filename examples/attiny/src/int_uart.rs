@@ -417,7 +417,7 @@ impl IntUart<'_> {
             12 => 4,
             #[cfg(feature = "uart_tx")]
             13 => 3,
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc; return; }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::UART) as u8); return; }
         };
         let mut args = [0 as VMAtom; 4];
         for arg in args.iter_mut().take(count) {
@@ -433,17 +433,17 @@ impl IntUart<'_> {
             match op { 0 | 3 => {} 2 => vm.stack_push(-1), _ => vm.stack_push(0) }
         };
         if port != 0 {
-            return fail(vm, RuntimeError::InterruptError);
+            return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::UART) as u8));
         }
         if op == 0 {
             match Frame::new(a, b) {
                 Some(frame) => self.setup(frame),
-                None => vm.error = RuntimeError::InterruptError
+                None => vm.error = RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::UART) as u8)
             }
             return;
         }
         #[allow(unused_variables)]
-        let Some(frame) = frame else { return fail(vm, RuntimeError::InterruptError) };
+        let Some(frame) = frame else { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::UART) as u8)) };
 
         let result = match op {
             #[cfg(feature = "uart_rx")]
@@ -452,7 +452,7 @@ impl IntUart<'_> {
             2 => pop(frame).map_or(-1, |byte| byte as VMAtom),
             #[cfg(feature = "uart_rx")]
             10 => {
-                if b < 0 { return fail(vm, RuntimeError::InterruptError); }
+                if b < 0 { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::UART) as u8)); }
                 let mut buf = [0u8; RX_BUF];
                 let n = read(frame, &mut buf, b as usize);
                 vm.set_bin(a as u8, &buf[..n]);
@@ -460,7 +460,7 @@ impl IntUart<'_> {
             }
             #[cfg(feature = "uart_rx")]
             11 => {
-                if b < 0 { return fail(vm, RuntimeError::InterruptError); }
+                if b < 0 { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::UART) as u8)); }
                 // only as many as there are, so the range is checked for those
                 let Some((address, len)) = memory(vm, a, b.min(available(frame) as VMAtom)) else { return fail(vm, RuntimeError::MemoryOutOfBounds) };
                 let mut n = 0;
@@ -477,7 +477,7 @@ impl IntUart<'_> {
             4 => 1,
             #[cfg(feature = "uart_tx")]
             12 => {
-                if b < 0 || c < 0 { return fail(vm, RuntimeError::InterruptError); }
+                if b < 0 || c < 0 { return fail(vm, RuntimeError::InterruptError(virtmach::interrupts::periph::NAME, (op + virtmach::interrupts::periph::UART) as u8)); }
                 if !vm.has_bin(a as u8) { return fail(vm, RuntimeError::DictionaryOutOfBound); }
                 let mut buf = [0u8; TX_BUF];
                 // the part from start that is in the buffer

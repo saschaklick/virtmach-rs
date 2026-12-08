@@ -148,49 +148,49 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
     fn call(&mut self, vm: &mut VirtMach<S>) {
         let op = vm.stack_pop();
         match op {
-            20 => { let (_pin, _mode) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            21 => { let (_pin, _pull) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            22 => { let (_pin, _level) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            23 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            24 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            25 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            26 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            30 => { let (_port, _mask, _values) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            31 => { let (_port, _mask) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            40 => { let (_pin, _frequency) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            41 => { let (_pin, _value, _max) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            42 => { let (_pin, _microseconds) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            43 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            50 => { let (_pin, _bits) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            51 => { let _reference = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            52 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            53 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            54 => { let (_pin, _max) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            60 => { let (_port, _baud, _config) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            61 => { let _port = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            62 => { let _port = vm.stack_pop(); vm.stack_push(-1); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            63 => { let (_port, _byte) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            64 => { let _port = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            70 => { let (_port, _dest_index, _max) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            71 => { let (_port, _address, _max) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            72 => { let (_port, _src_index, _start, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            73 => { let (_port, _address, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            80 => { let (_port, _speed) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            81 => { let (_port, _device) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            82 => { let (_port, _device, _byte) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            83 => { let (_port, _device) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            84 => { let (_port, _device, _reg, _byte) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            85 => { let (_port, _device, _reg) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            90 => { let (_port, _device, _address, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            91 => { let (_port, _device, _address, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            92 => { let (_port, _device, _src_index, _start, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
-            93 => { let (_port, _device, _dest_index, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            20 => { let (_pin, _mode) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            21 => { let (_pin, _pull) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            22 => { let (_pin, _level) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            23 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            24 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            25 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            26 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            30 => { let (_port, _mask, _values) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            31 => { let (_port, _mask) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            40 => { let (_pin, _frequency) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            41 => { let (_pin, _value, _max) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            42 => { let (_pin, _microseconds) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            43 => { let _pin = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            50 => { let (_pin, _bits) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            51 => { let _reference = vm.stack_pop(); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            52 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            53 => { let _pin = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            54 => { let (_pin, _max) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            60 => { let (_port, _baud, _config) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            61 => { let _port = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            62 => { let _port = vm.stack_pop(); vm.stack_push(-1); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            63 => { let (_port, _byte) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            64 => { let _port = vm.stack_pop(); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            70 => { let (_port, _dest_index, _max) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            71 => { let (_port, _address, _max) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            72 => { let (_port, _src_index, _start, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            73 => { let (_port, _address, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            80 => { let (_port, _speed) = (vm.stack_pop(), vm.stack_pop()); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            81 => { let (_port, _device) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            82 => { let (_port, _device, _byte) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            83 => { let (_port, _device) = (vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            84 => { let (_port, _device, _reg, _byte) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            85 => { let (_port, _device, _reg) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            90 => { let (_port, _device, _address, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            91 => { let (_port, _device, _address, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            92 => { let (_port, _device, _src_index, _start, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
+            93 => { let (_port, _device, _dest_index, _length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop()); vm.stack_push(0); vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
             94 => {
                 let (_port, _device, _src_address, _src_length, _dest_address, _dest_length) = (vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop(), vm.stack_pop());
                 vm.stack_push(0);
-                vm.error = RuntimeError::UnimplementedInterruptFunc;
+                vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8);
             }
-            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc; }
+            _ => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op as u8); }
         }
     }
 }
