@@ -23,14 +23,14 @@ impl <S: Storage> VirtMach <'_, S> {
 impl <S: Storage> VirtMach <'_, S> {
     pub fn inspect<W: Write>(&self, mut writer: W) -> core::fmt::Result {
         writer.write_str("state,error,prg,pc,sp,reg,zero,carry,sign,atom\r\n").expect("");
-        writer.write_fmt(format_args!("{:?}", self.state)).expect("");
+        writer.write_fmt(format_args!("{:?},", self.state)).expect("");
         match self.error {            
             RuntimeError::UnhandledInterrupt(int) => { writer.write_fmt(format_args!("UnimplementedInterrupt_{}", int)).expect(""); },
             RuntimeError::UnimplementedInterruptFunc(int, op) => { writer.write_fmt(format_args!("UnimplementedInterruptFunc{}_{}", int, op)).expect(""); },
             RuntimeError::InterruptError(int, op) => { writer.write_fmt(format_args!("InterruptError_{}_{}", int, op)).expect(""); },
             _ => { writer.write_fmt(format_args!("{:?}", self.state)).expect(""); }
         }        
-        writer.write_fmt(format_args!("\"{}\",{},{},{},{},{},{},{},{}\r\n",                        
+        writer.write_fmt(format_args!(",\"{}\",{},{},{},{},{},{},{},{}\r\n",                        
             self.program.id,
             self.cycle_cnt,
             self.processor.prog_cnt, self.processor.stack_ptr, self.processor.act_reg, self.processor.zero as u8, self.processor.carry as u8, self.processor.sign as u8,
