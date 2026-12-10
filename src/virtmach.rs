@@ -281,4 +281,12 @@ impl <'a, S: Storage> VirtMach <'a, S> {
     pub fn paused(&self) -> bool {
         return self.state == Runtime::Hlt;
     }   
+
+    pub fn set_program_loader(&mut self, loader: ProgramLoader<'a, S>) {
+        self.prg_loader = Some(loader);
+    }
+
+    pub fn clear_program_loader(&mut self) {
+        self.prg_loader = None;
+    }
 }
