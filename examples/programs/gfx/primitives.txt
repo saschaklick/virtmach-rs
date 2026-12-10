@@ -10,6 +10,8 @@
     #def SURFACE_HEIGHT r5
     #def TMP_0 r6    
     #def TMP_1 r7
+    #def WHITE r11
+    #def BLACK r12
         
         reg X
         set #11
@@ -21,11 +23,13 @@
         set #1 
 
         SURFACE_WIDTH, SURFACE_HEIGHT = surface.get_size()        
+        WHITE = surface.rgb(#255, #255, #255)
+        BLACK = surface.rgb(#0, #0, #0)
 
         surface.set_clip(#0, #0, SURFACE_WIDTH, SURFACE_HEIGHT)
         
     loop:        
-        surface.clear(#0)
+        surface.clear(BLACK)
     check_x_min:
         reg X
         add DX              
@@ -64,9 +68,9 @@
         reg TMP_1        
         set SURFACE_HEIGHT
         sub Y            
-        surface.draw_rect(X, Y, TMP_0, TMP_1, #1)        
+        surface.draw_rect(X, Y, TMP_0, TMP_1, WHITE)        
     
-        surface.fill_rect(#0, #0, X, Y, #1)      
+        surface.fill_rect(#0, #0, X, Y, WHITE)      
 
         reg TMP_0
         set SURFACE_HEIGHT
@@ -74,7 +78,7 @@
         reg TMP_1
         set X
         sub #1
-        surface.draw_line(TMP_1, Y, #0, TMP_0, #1)        
+        surface.draw_line(TMP_1, Y, #0, TMP_0, WHITE)        
 
         reg TMP_0
         set SURFACE_WIDTH                
@@ -89,7 +93,7 @@
         add #2 
         surface.draw_image(TMP_0, TMP_1, #254)
 
-        surface.draw_pixel(X, Y, #0)      
+        surface.draw_pixel(X, Y, BLACK)      
         
         reg TMP_0
         set X
@@ -97,7 +101,7 @@
         reg TMP_1
         set Y
         sub #1
-        surface.draw_pixel(TMP_0, TMP_1, #0)
+        surface.draw_pixel(TMP_0, TMP_1, BLACK)
         
     end:
         hlt

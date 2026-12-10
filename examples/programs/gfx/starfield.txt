@@ -8,12 +8,16 @@
     #def SURFACE_HEIGHT r8  ; height of the surface
     #def MID_X          r9  ; horizontal midpoint of the surface
     #def MID_Y          r10 ; vertical midpoint of the surface
+    #def WHITE          r11
+    #def BLACK          r12
     #def POINT_ADDR     r1  ; globally kept memory address of the current point
     
         reg POINTS_AMOUNT
         set #12
          
         SURFACE_WIDTH, SURFACE_HEIGHT = surface.get_size()                        
+        WHITE = surface.rgb(#255, #255, #255)
+        BLACK = surface.rgb(#0, #0, #0)
         MID_X = math.div(SURFACE_WIDTH, #2)
         MID_Y = math.div(SURFACE_HEIGHT, #2)        
 
@@ -56,7 +60,7 @@
         reg POINT_ADDR
         set RANDOM_AMOUNT
     for_each_random_dot:
-        psh #1
+        psh WHITE
 
         _ = math.random(#0, SURFACE_HEIGHT)
         _ = math.random(#0, SURFACE_WIDTH)
@@ -82,7 +86,7 @@
         ret
 
     clear_screen:
-        surface.clear(#0)        
+        surface.clear(BLACK)        
         ret
 
     draw_rect:                
@@ -91,7 +95,7 @@
         reg POINT_ADDR
         add #1
         
-        psh #1         ;rect color
+        psh WHITE      ;rect color
         psh #2         ;rect width
         psh #2         ;rect height
 

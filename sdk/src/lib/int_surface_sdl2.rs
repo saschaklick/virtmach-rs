@@ -46,9 +46,9 @@ impl SoftInterrupt for IntSurface <'_> {
                 let color = vm.stack_pop();
                 if self.use_color(color) { self.canvas.clear(); }
             }     
-            1 | 6 => {
+            1 | 6 => {                
                 let x = vm.stack_pop();
-                let y = vm.stack_pop();                
+                let y = vm.stack_pop();                                
                 match op {
                     1 => {
                         let color = vm.stack_pop();

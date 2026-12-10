@@ -44,13 +44,13 @@ WHILE 1
   IF SL > 9 OR SR > 9 THEN SL = 0 : SR = 0
 
   REM draw the net, paddles, ball and the scores centered on each half
-  surface.clear(0)
+  surface.clear(#000)
   FOR T = 0 TO H - 1 STEP 4
-    surface.draw_line(W \ 2, T, W \ 2, T + 1, 1)
+    surface.draw_line(W \ 2, T, W \ 2, T + 1, #fff)
   NEXT T
-  surface.fill_rect(2, LY, 1, PH, 1)
-  surface.fill_rect(W - 3, RY, 1, PH, 1)
-  surface.fill_rect(BX, BY, 1, 1, 1)
+  surface.fill_rect(2, LY, 1, PH, #fff)
+  surface.fill_rect(W - 3, RY, 1, PH, #fff)
+  surface.fill_rect(BX, BY, 1, 1, #fff)
   L$ = MID$(STR$(SL), 2) : R$ = MID$(STR$(SR), 2)
   T, TH = surface.get_text_size(0, L$)
   surface.draw_text(W \ 4 - T \ 2, 1, 0, L$)
