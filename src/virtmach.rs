@@ -1,13 +1,11 @@
 use core::ops::Neg;
 use core::{mem, slice, str};
 
-use crate::{REG_MAX, MEM_SIZE, StackPtr};
+use crate::{REG_MAX, MEM_SIZE, StackPtr, VMStringIndex};
 use crate::opcodes::OpCode;
 use crate::processor::Processor;
 
 pub use crate::atom::{ATOM_ID, VMAtom, VMAddr};
-#[cfg(feature = "alloc")]
-pub use crate::string::{VMStringIndex};
 pub use crate::errors::RuntimeError as RuntimeError;
 pub use crate::program::{ Program, ProgramData, Storage, Ram };
 pub use crate::writer::Writer as Writer;
@@ -22,6 +20,14 @@ pub enum Runtime {
     Stp,    
     Err
 }
+
+#[derive(Debug)]
+pub enum ProgramRequest {
+    None,
+    ByNumber(VMAtom, bool),
+    ByName(VMStringIndex, bool)
+}
+
 pub struct VirtMach <'a, S: Storage = Ram> {
     pub registers: [VMAtom;REG_MAX],
     pub memory: [VMAtom;MEM_SIZE],
@@ -34,11 +40,8 @@ pub struct VirtMach <'a, S: Storage = Ram> {
     pub last_int: u8,    
     pub(crate) processor: Processor,
     pub state: Runtime,
-    halt_on_brk: bool,
-    #[cfg(not(feature = "alloc"))]
-    pub load: (Option<VMAtom>, bool),
-    #[cfg(feature = "alloc")]
-    pub load: (Option<VMAtom>,Option<VMStringIndex>, bool),    
+    halt_on_brk: bool,    
+    pub prg_req: ProgramRequest
 }
 
 impl VirtMach <'_> {
@@ -71,10 +74,7 @@ impl <'a, S: Storage> VirtMach <'a, S> {
             processor: Processor::default(),
             state: Runtime::Ini,
             halt_on_brk: false,
-            #[cfg(not(feature = "alloc"))]
-            load: (None, false),
-            #[cfg(feature = "alloc")]
-            load: (None, None, false)
+            prg_req : ProgramRequest::None            
         };    
         
         return res;  

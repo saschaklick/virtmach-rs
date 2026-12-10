@@ -1,6 +1,5 @@
 use crate::{Storage,  VirtMach, VMAtom, RuntimeError, interrupts::{ SoftInterrupt, SoftInterruptFunction }};
-#[cfg(feature = "alloc")]
-use crate::{ VMStringIndex };
+use crate::{ ProgramRequest, VMStringIndex };
 
 pub const NAME: &str = "proc";
 
@@ -37,15 +36,9 @@ impl <S: Storage> SoftInterrupt<S> for Interrupt {
             2  => { vm.stack_push(crate::MEM_SIZE as VMAtom); }
             3  => { vm.stack_push(vm.processor.stack_ptr as VMAtom); }
             4  => { vm.stack_push(vm.processor.prog_cnt as VMAtom); }
-            5  => { vm.stack_push(vm.cycle_cnt as VMAtom); }
-            #[cfg(not(feature = "alloc"))]
-            10 => { vm.load = (Some(vm.stack_pop()), vm.stack_pop() != 0); }
-            #[cfg(not(feature = "alloc"))]
-            11 => { vm.error = RuntimeError::AllocFeatureRequired; }
-            #[cfg(feature = "alloc")]
-            10 => { vm.load = (Some(vm.stack_pop()), None, vm.stack_pop() != 0); }
-            #[cfg(feature = "alloc")]
-            11 => { vm.load = (None, Some(vm.stack_pop() as VMStringIndex), vm.stack_pop() != 0); }
+            5  => { vm.stack_push(vm.cycle_cnt as VMAtom); }            
+            10 => { vm.prg_req = ProgramRequest::ByNumber(vm.stack_pop(), vm.stack_pop() != 0); }            
+            11 => { vm.prg_req = ProgramRequest::ByName(vm.stack_pop() as VMStringIndex, vm.stack_pop() != 0); }
             _  => { vm.error = RuntimeError::UnimplementedInterruptFunc(NAME, op); }
         }
     }
