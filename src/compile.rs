@@ -57,7 +57,7 @@ impl VirtMach <'_> {
         if arg == "_" { Argument::Ignore() } else { match &arg[0..1] {
             "r" => match arg[1..].parse::<u8>() {
                 Ok(r) => match r { 
-                    0 .. 14 => Argument::Register(r),
+                    0 .. 15 => Argument::Register(r),
                     _ => Argument::Error("malformed register") 
                 }
                 _ => Argument::Label(arg)
