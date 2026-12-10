@@ -1,14 +1,13 @@
 use crate::{Program, VirtMach, RuntimeError, ProgramData, Storage};
 
-#[cfg(feature = "alloc")]
-extern crate alloc;
-#[cfg(feature = "alloc")]
-use alloc::vec::Vec;
+cfg_select! {
+    feature = "alloc" => {
+        extern crate alloc;
+        use alloc::vec::Vec;
+        static mut DICT: Vec<Vec<u8>> = Vec::new();
+    }
 
-/// Dynamic bins, the entries after the program's fixed bins. Every entry owns its bytes, which are
-/// freed when the entry is set again, so slices from get_bin are only valid until then.
-#[cfg(feature = "alloc")]
-static mut DICT: Vec<Vec<u8>> = Vec::new();
+}
 
 pub use u8 as VMStringIndex;
 
