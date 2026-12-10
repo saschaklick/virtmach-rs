@@ -20,7 +20,9 @@ pub enum RuntimeError {
     InterruptError(&'static str, VMAtom, &'static str),
     DictionaryOutOfBound,
     AllocFailed,
-    AllocFeatureRequired
+    AllocFeatureRequired,
+    NoProgramLoader,
+    ProgramNotFound
 }
 
 /// The messages of RuntimeError::InterruptError. Every message takes flash on a microcontroller, so
@@ -48,6 +50,8 @@ pub mod msg {
     pub const REQ_SETUP: &str = "req_setup";
     /// Division or modulo by zero
     pub const ZERO_DIV: &str = "zero_div";
+    /// Loading a new program
+    pub const PRG_LOAD: &str = "prg_load";
 
     message!(PORT_ZERO, INV_RESC, "port must be 0");
     message!(PORT_RANGE, INV_RESC, "port out of range");
@@ -68,4 +72,6 @@ pub mod msg {
     message!(I2C_NOT_READY, REQ_SETUP, "port must be 0, device 0-127 and setup called first");
     message!(ZERO_DIVISION, ZERO_DIV, "division by zero");
     message!(ZERO_MODULO, ZERO_DIV, "modulo by zero");
+    message!(NO_LOADER, PRG_LOAD, "no program loader set");
+    message!(PRG_NOT_FOUND, PRG_LOAD, "program not found");
 }
