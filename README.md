@@ -36,7 +36,7 @@ Only the compiler requires **std**.
 
 As mentioned, the size of the memory is user configurable. Reducing it to 0 is possible, but prevents op codes related to subroutine calling and push/pop from working.
 
-The number of 14 registers could be reduced if fewer are required.
+The number of 15 registers could be reduced if fewer are required.
 
 The most powerful scaleability option is the choice of three register/memory entry sizes, 8, 16 and 32 bit, chosen with he **i8**, **i16** or **i32** feature in `Cargo.toml`.
 
@@ -168,7 +168,7 @@ With the `basic` feature `VirtMach::compile` also accepts a small BASIC dialect,
 
 ### How it compiles
 
-- **Variables** live in registers `r0..r11`, further ones and all arrays in memory. `r12` and `r13` evaluate expressions. Locals of a `SUB` or `FUNCTION` are static and prefixed with its name, which is why recursion is rejected.
+- **Variables** live in registers `r0..r12`, further ones and all arrays in memory. `r13` and `r14` evaluate expressions. Locals of a `SUB` or `FUNCTION` are static and prefixed with its name, which is why recursion is rejected.
 - **Strings** are one byte indices into the `#db` entries of the listing. Identical literals share an entry, every `STR$`, `MID$`, `LEFT$`, `RIGHT$` and string `+` owns one dynamic entry, together at most 255. Dynamic entries are written by the `string` interrupt and need the VM's `alloc` feature.
 - **Operators** other than `+` and `-` call the `math` interrupt (`*` `\` `MOD` `^`, shifts, logic). `AND`, `OR` and `NOT` in conditions are compiled as short-circuit jumps instead.
 - **Types** are decided by name, the parser folds declarations (`AS STRING`, `DEFSTR`) into the names (`X$`), so the code generator only looks at the `$`.

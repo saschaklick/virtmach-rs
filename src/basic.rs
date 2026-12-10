@@ -60,8 +60,8 @@
 //! Literals: 255, 0xFF, &HFF, &O377, &B11111111. Operators from the highest precedence: ^, unary -, * /, \ (integer
 //! division, the same as /), MOD, + -, << >>, comparisons, NOT, AND, OR, XOR, EQV, IMP. EQV and IMP are bitwise like AND.
 //!
-//! Variables live in registers r0..r11, further variables and arrays in memory.
-//! r12 and r13 are used for evaluating expressions.
+//! Variables live in registers r0..r12, further variables and arrays in memory.
+//! r13 and r14 are used for evaluating expressions.
 
 extern crate alloc;
 extern crate std;
@@ -92,8 +92,8 @@ const LINE_HEIGHT: VMAtom = 5;
 const ZONE_WIDTH: VMAtom = 14 * CHAR_WIDTH;
 
 const ACC: u8 = 13;
-const TMP: u8 = 12;
-const VAR_REGS: u8 = 12;
+const TMP: u8 = 14;
+const VAR_REGS: u8 = 13;
 
 #[derive(Debug)]
 pub struct Error {
@@ -1317,9 +1317,9 @@ impl <'a> Codegen <'a> {
             self.expr(rhs)?;
             self.emit(String::from("psh r13"));
             self.expr(lhs)?;
-            self.emit(String::from("pop r12"));
+            self.emit(String::from("pop r14"));
             self.select(ACC);
-            self.emit(format!("{} r12", ins));
+            self.emit(format!("{} r14", ins));
         }
         Ok(())
     }
@@ -1344,8 +1344,8 @@ impl <'a> Codegen <'a> {
                 self.expr(rhs)?;
                 self.emit(String::from("psh r13"));
                 self.expr(lhs)?;
-                self.emit(String::from("pop r12"));
-                self.math(op.symbol(), function, &["r13", "r12"])
+                self.emit(String::from("pop r14"));
+                self.math(op.symbol(), function, &["r13", "r14"])
             }
         }
     }
@@ -1381,19 +1381,19 @@ impl <'a> Codegen <'a> {
                     let (last, rest) = args.split_last().unwrap();
                     return self.call(name, &[Expr::Call(String::from(name), rest.to_vec()), last.clone()]);
                 }
-                // r13 = first, r12 = second, keep the first if it is the MIN/MAX
+                // r13 = first, r14 = second, keep the first if it is the MIN/MAX
                 self.expr(&args[1])?;
                 self.emit(String::from("psh r13"));
                 self.expr(&args[0])?;
-                self.emit(String::from("pop r12"));
+                self.emit(String::from("pop r14"));
                 self.select(ACC);
                 self.emit(String::from("psh r13"));
-                self.emit(String::from("sub r12"));
+                self.emit(String::from("sub r14"));
                 self.emit(String::from("pop r13"));
                 let keep = self.new_label(if name == "MIN" { "min" } else { "max" });
                 self.jump_less(name == "MIN", &keep);
                 self.select(ACC);
-                self.emit(String::from("set r12"));
+                self.emit(String::from("set r14"));
                 self.label(&keep);
                 self.act = Some(ACC);
                 Ok(())
@@ -1710,7 +1710,7 @@ impl <'a> Codegen <'a> {
                     self.expr(index)?;
                     self.select(ACC);
                     if base > 0 { self.emit(format!("add {}", self.q(name))); }
-                    self.emit(String::from("pop r12"));
+                    self.emit(String::from("pop r14"));
                     self.select(TMP);
                     self.emit(String::from("sto r13"));
                 }
@@ -1746,7 +1746,7 @@ impl <'a> Codegen <'a> {
             }
             Stmt::Call(name, args) => {
                 let (_, _, returns) = self.resolve(name)?;
-                self.int_call(name, args, &vec![String::from("r12"); returns])?;
+                self.int_call(name, args, &vec![String::from("r14"); returns])?;
             }
             Stmt::Dim(..) | Stmt::OptionBase(_) | Stmt::Declare(..) | Stmt::Data(_) => {}
             Stmt::If(cond, then, otherwise) => match (then, otherwise) {
@@ -2000,7 +2000,7 @@ impl <'a> Codegen <'a> {
                     self.emit(String::from("psh r13"));
                     self.expr(address)?;
                     self.select(ACC);
-                    self.emit(String::from("pop r12"));
+                    self.emit(String::from("pop r14"));
                     self.select(TMP);
                     self.emit(String::from("sto r13"));
                 }
@@ -2387,7 +2387,7 @@ impl <'a> Codegen <'a> {
             // reading past the last item is an error of the vm, as it is for QBasic: a division by zero in the math interrupt
             let ok = self.new_label("data");
             self.branch(&Expr::Bin(BinOp::Lt, Box::new(pointer()), Box::new(Expr::Num(self.data.len() as VMAtom))), true, &ok)?;
-            self.int_call("math.div", &[Expr::Num(1), Expr::Num(0)], &[String::from("r12")])?;
+            self.int_call("math.div", &[Expr::Num(1), Expr::Num(0)], &[String::from("r14")])?;
             self.label(&ok);
             self.assign(target, &Expr::Call(String::from(DATA_ARRAY), vec![pointer()]))?;
             self.assign(&LValue::Var(String::from(DATA_POINTER)), &Expr::Bin(BinOp::Add, Box::new(pointer()), Box::new(Expr::Num(1))))?;
@@ -2526,5 +2526,23 @@ mod comment_tests {
         listing("REM c\nFOR I = 1 TO 3 ' loop\n# in the loop\nA = I\nNEXT I\n");
         // a # behind a statement is no comment: syntax error
         assert!(compile("t", "REM c\nA = 1 # comment\n", &Vec::new(), &HashMap::new()).is_err());
+    }
+}
+
+#[cfg(test)]
+mod register_tests {
+    use std::{ collections::HashMap, format, string::String, vec::Vec };
+    use super::compile;
+
+    #[test]
+    fn thirteen_variables_in_registers_and_r14_assembles() {
+        // V0..V12 fill r0..r12, the 14th variable goes to memory, r13 and r14 only evaluate expressions
+        let src: String = (0..14).map(|i| format!("V{} = {}\n", i, i)).collect::<String>() + "S = V0 + V1 + 2\nHALT\n";
+        let out = compile("t", &format!("REM r\n{}", src), &Vec::new(), &HashMap::new()).unwrap();
+        let loc = |name: &str| out.variables.iter().find(|v| v.0 == name).unwrap().1.clone();
+        for i in 0..13 { assert!(matches!(loc(&format!("V{}", i)), super::Loc::Reg(r) if r == i), "V{}", i); }
+        assert!(matches!(loc("V13"), super::Loc::Mem(_)));
+        assert!(crate::VirtMach::compile("t", "reg r14\nset #1\nhlt\n", Vec::new()).is_ok());
+        assert!(crate::VirtMach::compile("t", "reg r15\nset #1\nhlt\n", Vec::new()).is_err());
     }
 }
