@@ -22,7 +22,7 @@ pub enum Runtime {
 }
 
 #[derive(Debug)]
-pub enum ProgramRequest {
+pub enum ProgramLoad {
     None,
     ByNumber(VMAtom, bool),
     ByName(VMStringIndex, bool)
@@ -41,7 +41,7 @@ pub struct VirtMach <'a, S: Storage = Ram> {
     pub(crate) processor: Processor,
     pub state: Runtime,
     halt_on_brk: bool,    
-    pub prg_req: ProgramRequest
+    pub prog_load: ProgramLoad
 }
 
 impl VirtMach <'_> {
@@ -74,7 +74,7 @@ impl <'a, S: Storage> VirtMach <'a, S> {
             processor: Processor::default(),
             state: Runtime::Ini,
             halt_on_brk: false,
-            prg_req : ProgramRequest::None            
+            prog_load : ProgramLoad::None            
         };    
         
         return res;  
@@ -129,6 +129,13 @@ impl <'a, S: Storage> VirtMach <'a, S> {
     }
 
     pub fn step (&mut self, interrupts: &mut [&'_ mut dyn SoftInterrupt<S>]) {        
+        match self.prog_load {
+            ProgramLoad::None => {}
+            _ => {
+                self.error = RuntimeError::InterruptError("proc", 10, crate::errors::msg::NO_LOADER);
+                self.state = Runtime::Err;
+            }            
+        }
         if self.state != Runtime::Run {
             return;
         }
@@ -243,7 +250,8 @@ impl <'a, S: Storage> VirtMach <'a, S> {
         self.cycle_cnt += 1;
     }
 
-    pub fn reset(&mut self) {
+    
+    fn reset(&mut self) {
         self.processor = Processor::default();   
         self.state = Runtime::Ini;
         self.error = RuntimeError::NoError;        
