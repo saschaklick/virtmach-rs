@@ -21,12 +21,12 @@ pub enum Runtime {
     Err
 }
 
-pub enum ProgramRef {
-    ByNumber(VMAtom),
-    ByName(VMStringIndex)
+#[derive(Debug)]
+pub enum ProgramRequest {
+    None,
+    ByNumber(VMAtom, bool),
+    ByName(VMStringIndex, bool)
 }
-
-pub type ProgramLoader<'a, S> = fn(ProgramRef) -> Option<Program<'a, S>>;
 
 pub struct VirtMach <'a, S: Storage = Ram> {
     pub registers: [VMAtom;REG_MAX],
@@ -40,8 +40,8 @@ pub struct VirtMach <'a, S: Storage = Ram> {
     pub last_int: u8,    
     pub(crate) processor: Processor,
     pub state: Runtime,
-    halt_on_brk: bool,
-    pub(crate) prg_loader: Option<ProgramLoader<'a, S>>
+    halt_on_brk: bool,    
+    pub prg_req: ProgramRequest
 }
 
 impl VirtMach <'_> {
@@ -74,7 +74,7 @@ impl <'a, S: Storage> VirtMach <'a, S> {
             processor: Processor::default(),
             state: Runtime::Ini,
             halt_on_brk: false,
-            prg_loader: None          
+            prg_req : ProgramRequest::None            
         };    
         
         return res;  
@@ -281,12 +281,4 @@ impl <'a, S: Storage> VirtMach <'a, S> {
     pub fn paused(&self) -> bool {
         return self.state == Runtime::Hlt;
     }   
-
-    pub fn set_program_loader(&mut self, loader: ProgramLoader<'a, S>) {
-        self.prg_loader = Some(loader);
-    }
-
-    pub fn clear_program_loader(&mut self) {
-        self.prg_loader = None;
-    }
 }
