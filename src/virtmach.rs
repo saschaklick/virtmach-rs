@@ -259,6 +259,7 @@ impl <'a, S: Storage> VirtMach <'a, S> {
         self.cycle_cnt = 0;
         self.registers.fill(0);
         self.memory.fill(0);
+        self.prog_load = ProgramLoad::None;
     }
 
     pub fn unload(&mut self) {
