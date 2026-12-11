@@ -251,7 +251,7 @@ impl <'a, S: Storage> VirtMach <'a, S> {
     }
 
     
-    fn reset(&mut self) {
+    pub fn reset(&mut self) {
         self.processor = Processor::default();   
         self.state = Runtime::Ini;
         self.error = RuntimeError::NoError;        
