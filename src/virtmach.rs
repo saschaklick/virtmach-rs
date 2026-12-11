@@ -1,6 +1,7 @@
 use core::ops::Neg;
 use core::{mem, slice, str};
 
+use crate::RuntimeError::ExternalError;
 use crate::{REG_MAX, MEM_SIZE, StackPtr, VMStringIndex};
 use crate::opcodes::OpCode;
 use crate::processor::Processor;
@@ -289,4 +290,87 @@ impl <'a, S: Storage> VirtMach <'a, S> {
     pub fn paused(&self) -> bool {
         return self.state == Runtime::Hlt;
     }   
+
+    pub fn set_error(&mut self, msg: &'static str) {
+        self.error = ExternalError(msg);
+        self.state = Runtime::Err;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_error_sets_the_external_error_and_stops_the_vm() {
+        let mut vm = VirtMach::new();
+        vm.set_error("sensor lost");
+        assert_eq!(vm.error, RuntimeError::ExternalError("sensor lost"));
+        assert_eq!(vm.state, Runtime::Err);
+    }
+
+    #[test]
+    fn set_error_stops_a_running_vm() {
+        let mut vm = VirtMach::new();
+        vm.state = Runtime::Run;
+        vm.set_error("stop");
+        assert!(!vm.running());
+        assert_eq!(vm.state, Runtime::Err);
+    }
+
+    #[test]
+    fn set_error_stops_a_paused_vm() {
+        let mut vm = VirtMach::new();
+        vm.pause();
+        assert!(vm.paused());
+        vm.set_error("stop");
+        assert!(!vm.paused());
+        assert_eq!(vm.state, Runtime::Err);
+    }
+
+    #[test]
+    fn set_error_replaces_an_earlier_error() {
+        let mut vm = VirtMach::new();
+        vm.error = RuntimeError::DictionaryOutOfBound;
+        vm.set_error("later");
+        assert_eq!(vm.error, RuntimeError::ExternalError("later"));
+        vm.set_error("latest");
+        assert_eq!(vm.error, RuntimeError::ExternalError("latest"));
+    }
+
+    #[test]
+    fn set_error_keeps_the_registers_memory_and_counters() {
+        let mut vm = VirtMach::new();
+        vm.registers[4] = 12;
+        vm.memory[1] = 34;
+        vm.cycle_cnt = 56;
+        vm.set_error("x");
+        assert_eq!((vm.registers[4], vm.memory[1], vm.cycle_cnt), (12, 34, 56));
+    }
+
+    #[test]
+    fn a_vm_with_an_external_error_does_not_run() {
+        let mut vm = VirtMach::new();
+        vm.set_error("x");
+        vm.run(16, &mut []);
+        assert_eq!(vm.state, Runtime::Err);
+        assert_eq!(vm.cycle_cnt, 0);
+        assert_eq!(vm.error, RuntimeError::ExternalError("x"));
+    }
+
+    #[test]
+    fn reset_clears_the_external_error() {
+        let mut vm = VirtMach::new();
+        vm.set_error("x");
+        vm.reset();
+        assert_eq!(vm.error, RuntimeError::NoError);
+        assert_eq!(vm.state, Runtime::Ini);
+    }
+
+    #[test]
+    fn an_empty_message_is_kept() {
+        let mut vm = VirtMach::new();
+        vm.set_error("");
+        assert_eq!(vm.error, RuntimeError::ExternalError(""));
+    }
 }

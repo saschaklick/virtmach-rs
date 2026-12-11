@@ -20,7 +20,8 @@ pub enum RuntimeError {
     InterruptError(&'static str, VMAtom, &'static str),
     DictionaryOutOfBound,
     AllocFailed,
-    AllocFeatureRequired
+    AllocFeatureRequired,
+    ExternalError(&'static str)
 }
 
 /// The messages of RuntimeError::InterruptError. Every message takes flash on a microcontroller, so
