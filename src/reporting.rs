@@ -62,10 +62,10 @@ impl <S: Storage> VirtMach <'_, S> {
             if self.error == RuntimeError::NoError {
                 write_line(&mut writer);
             }else{            
-                let mut buf = [0u8; 24];
+                let mut buf = [0u8; 29];
                 let mut text = Writer::from_buffer(&mut buf);
                 let _ = write!(text, "{:?}", self.error);
-                let _ = writer.write_fmt(format_args!("-{:24.24}-|\n", text.to_str()));
+                let _ = writer.write_fmt(format_args!("-{:29.29}-|\n", text.to_str()));
             }
             let _ = writer.write_fmt(format_args!("{:7.7}|   {:04x}|", &self.program.id, self.processor.prog_cnt));
             if columns == 1 { let _ = writer.write_str("\n"); }
