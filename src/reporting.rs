@@ -61,9 +61,7 @@ impl <S: Storage> VirtMach <'_, S> {
         if mask & (1 << 0) != 0 {            
             if self.error == RuntimeError::NoError {
                 write_line(&mut writer);
-            }else{
-                // Rendered first: a derived Debug hands the width/precision to every field, which padded
-                // each one to 24 (the name and the number far apart) instead of the line as a whole.
+            }else{            
                 let mut buf = [0u8; 24];
                 let mut text = Writer::from_buffer(&mut buf);
                 let _ = write!(text, "{:?}", self.error); // too long: cut at 24
