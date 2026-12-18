@@ -64,7 +64,7 @@ impl <S: Storage> VirtMach <'_, S> {
             }else{            
                 let mut buf = [0u8; 24];
                 let mut text = Writer::from_buffer(&mut buf);
-                let _ = write!(text, "{:?}", self.error); // too long: cut at 24
+                let _ = write!(text, "{:?}", self.error);
                 let _ = writer.write_fmt(format_args!("-{:24.24}-|\n", text.to_str()));
             }
             let _ = writer.write_fmt(format_args!("{:7.7}|   {:04x}|", &self.program.id, self.processor.prog_cnt));
