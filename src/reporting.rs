@@ -62,7 +62,12 @@ impl <S: Storage> VirtMach <'_, S> {
             if self.error == RuntimeError::NoError {
                 write_line(&mut writer);
             }else{
-                let _ = writer.write_fmt(format_args!("-{:24.24?}-|\n", self.error));
+                // Rendered first: a derived Debug hands the width/precision to every field, which padded
+                // each one to 24 (the name and the number far apart) instead of the line as a whole.
+                let mut buf = [0u8; 24];
+                let mut text = Writer::from_buffer(&mut buf);
+                let _ = write!(text, "{:?}", self.error); // too long: cut at 24
+                let _ = writer.write_fmt(format_args!("-{:24.24}-|\n", text.to_str()));
             }
             let _ = writer.write_fmt(format_args!("{:7.7}|   {:04x}|", &self.program.id, self.processor.prog_cnt));
             if columns == 1 { let _ = writer.write_str("\n"); }
